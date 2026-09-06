@@ -115,17 +115,26 @@ run_gitleaks() {
   install_gitleaks
   expect_finding Gitleaks 1 review_stack_gitleaks_canary \
     "$GITLEAKS" dir --config "$control/config/gitleaks.toml" --no-banner --exit-code 1 --report-format json --report-path /dev/stdout "$control/canaries/gitleaks"
-  local output status
+  local output status ignore_file=""
   # PR gate scans current files; weekly TruffleHog owns full-history verification.
   local -a ignore_args=()
   if [[ -f "$scan_workspace/.gitleaksignore" ]]; then
-    ignore_args=(--gitleaks-ignore-path "$scan_workspace/.gitleaksignore")
+    ignore_file=$(mktemp)
+    while IFS= read -r fingerprint || [[ -n "$fingerprint" ]]; do
+      case "$fingerprint" in
+        ""|\#*) printf '%s\n' "$fingerprint" >>"$ignore_file" ;;
+        /*) printf '%s\n' "$fingerprint" >>"$ignore_file" ;;
+        *) printf '%s/%s\n' "$scan_workspace" "$fingerprint" >>"$ignore_file" ;;
+      esac
+    done <"$scan_workspace/.gitleaksignore"
+    ignore_args=(--gitleaks-ignore-path "$ignore_file")
   fi
   local -a gitleaks_args=(detect --source "$scan_workspace" --config "$control/config/gitleaks.toml" "${ignore_args[@]}" --redact --no-banner --no-git --exit-code 1)
   set +e
   output=$("$GITLEAKS" "${gitleaks_args[@]}" 2>&1)
   status=$?
   set -e
+  [[ -z "$ignore_file" ]] || rm -f "$ignore_file"
   printf '%s\n' "$output"
   if [[ "$status" -eq 1 ]]; then
     printf '%s\n' 'Gitleaks found a candidate; PR gate blocked.' >&2
