@@ -1,7 +1,7 @@
 {
   "canonical_repository": "madmoneymike5/review-stack-control",
-  "canonical_sha": "ce1d0bbe1c74df6a0e244bcb7c6c7dfcdf305780",
+  "canonical_sha": "e8ec77920749c4fb290e4d4c6ea1900e48865132",
   "runtime_repository": "madmoneymike5/review-stack-runtime",
   "runtime_ref": "v1",
-  "generated_at": "2026-09-06T12:59:40.810466+00:00"
+  "generated_at": "2026-09-06T14:07:33.394490+00:00"
 }
