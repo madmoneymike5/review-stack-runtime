@@ -104,7 +104,11 @@ run_opengrep() {
   install_opengrep
   expect_finding OpenGrep 1 review-stack-opengrep-canary \
     "$OPENGREP" scan --error --config "$control/rules/opengrep/starter.yml" "$control/canaries/opengrep/positive.js"
-  "$OPENGREP" scan --error --config "$control/rules/opengrep/starter.yml" "$scan_workspace"
+  local -a excludes=()
+  if [[ -n "${REVIEW_STACK_OPENGREP_EXCLUDES:-}" ]]; then
+    excludes+=(--exclude "$REVIEW_STACK_OPENGREP_EXCLUDES")
+  fi
+  "$OPENGREP" scan --error --config "$control/rules/opengrep/starter.yml" "${excludes[@]}" "$scan_workspace"
 }
 
 run_gitleaks() {
@@ -123,7 +127,10 @@ run_gitleaks() {
     printf '%s\n' 'Gitleaks found a candidate; PR gate blocked.' >&2
     return 1
   fi
-  [[ "$status" -eq 0 ]] || { printf '::error::Gitleaks execution failed with status %s\n' "$status"; return "$status"; }
+  [[ "$status" -eq 0 ]] || {
+    printf '::error::Gitleaks execution failed with status %s\n' "$status"
+    return "$status"
+  }
 }
 
 run_trivy() {
@@ -165,16 +172,16 @@ PY
 }
 
 case "$toolset" in
-  pr)
-    run_opengrep
-    run_gitleaks
-    run_trivy
-    ;;
-  trufflehog)
-    run_trufflehog
-    ;;
-  *)
-    printf '::error::Unknown review-stack toolset: %s\n' "$toolset"
-    exit 2
-    ;;
+pr)
+  run_opengrep
+  run_gitleaks
+  run_trivy
+  ;;
+trufflehog)
+  run_trufflehog
+  ;;
+*)
+  printf '::error::Unknown review-stack toolset: %s\n' "$toolset"
+  exit 2
+  ;;
 esac

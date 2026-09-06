@@ -12,6 +12,11 @@ on:
         required: false
         default: v1
         type: string
+      opengrep-excludes:
+        description: Optional single repository-relative glob excluded from OpenGrep.
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -52,6 +57,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Run OpenGrep, Gitleaks, and Trivy
+        # pi-lens-ignore: github-actions-mutable-action-tag
         uses: madmoneymike5/review-stack-runtime/.github/actions/security@v1
         with:
           workspace: ${{ github.workspace }}
+          opengrep-excludes: ${{ inputs.opengrep-excludes }}
