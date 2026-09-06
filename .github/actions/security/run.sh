@@ -117,7 +117,11 @@ run_gitleaks() {
     "$GITLEAKS" dir --config "$control/config/gitleaks.toml" --no-banner --exit-code 1 --report-format json --report-path /dev/stdout "$control/canaries/gitleaks"
   local output status
   # PR gate scans current files; weekly TruffleHog owns full-history verification.
-  local -a gitleaks_args=(detect --source "$scan_workspace" --config "$control/config/gitleaks.toml" --redact --no-banner --no-git --exit-code 1)
+  local -a ignore_args=()
+  if [[ -f "$scan_workspace/.gitleaksignore" ]]; then
+    ignore_args=(--gitleaks-ignore-path "$scan_workspace/.gitleaksignore")
+  fi
+  local -a gitleaks_args=(detect --source "$scan_workspace" --config "$control/config/gitleaks.toml" "${ignore_args[@]}" --redact --no-banner --no-git --exit-code 1)
   set +e
   output=$("$GITLEAKS" "${gitleaks_args[@]}" 2>&1)
   status=$?
