@@ -1,0 +1,24 @@
+rules:
+  - id: review-stack-opengrep-canary
+    languages: [javascript, typescript]
+    message: "Review-stack canary: eval is forbidden."
+    severity: ERROR
+    pattern: eval(...)
+    metadata:
+      review_stack_canary: true
+
+  - id: review-stack-dangerous-child-process
+    languages: [javascript, typescript]
+    message: "Avoid child_process.exec with untrusted input."
+    severity: ERROR
+    pattern: child_process.exec(...)
+    metadata:
+      category: security
+
+  - id: review-stack-python-shell-true
+    languages: [python]
+    message: "Avoid shell=True with untrusted input."
+    severity: ERROR
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+    metadata:
+      category: security

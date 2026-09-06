@@ -1,0 +1,24 @@
+name: Review stack deterministic security gates
+description: Download pinned scanners, prove their canaries, and scan a caller workspace.
+inputs:
+  workspace:
+    description: Workspace containing the caller repository.
+    required: true
+  control-path:
+    description: Optional checked-out review-stack-control path; defaults to this action's repository.
+    required: false
+    default: ""
+  toolset:
+    description: pr for OpenGrep/Gitleaks/Trivy or trufflehog for the weekly scan.
+    required: false
+    default: pr
+runs:
+  using: composite
+  steps:
+    - name: Run pinned security gates
+      shell: bash
+      env:
+        REVIEW_STACK_WORKSPACE: ${{ inputs.workspace }}
+        REVIEW_STACK_CONTROL: ${{ inputs.control-path }}
+        REVIEW_STACK_TOOLSET: ${{ inputs.toolset }}
+      run: bash "$GITHUB_ACTION_PATH/run.sh"

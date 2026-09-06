@@ -1,0 +1,2 @@
+# Synthetic old dependency. Trivy must report HIGH/CRITICAL vulnerabilities.
+Django==1.2.7

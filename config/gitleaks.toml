@@ -1,0 +1,11 @@
+title = "Review Stack Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "review_stack_gitleaks_canary"
+description = "Synthetic rule used to prove Gitleaks is not false-clean."
+regex = '''review[-]stack[-]gitleaks[-]canary'''
+keywords = ["review-stack-gitleaks-canary"]
+secretGroup = 0

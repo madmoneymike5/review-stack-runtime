@@ -1,0 +1,7 @@
+{
+  "name": "review-stack-mixed-fixture",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

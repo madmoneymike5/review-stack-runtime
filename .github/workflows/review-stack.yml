@@ -1,0 +1,57 @@
+name: Review Stack
+
+on:
+  workflow_call:
+    inputs:
+      native-command:
+        description: Explicit native type/lint/test/build command for this repository.
+        required: true
+        type: string
+      central-ref:
+        description: Central repository ref; v1 for enrolled repos, main for self-test.
+        required: false
+        default: v1
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  native-gates:
+    name: Review Stack / Native gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run explicit native gates
+        shell: bash
+        env:
+          NATIVE_COMMAND: ${{ inputs.native-command }}
+        run: |
+          set -euo pipefail
+          command="${NATIVE_COMMAND:-}"
+          if [[ -z "$command" ]]; then
+            echo '::error::native-command must be explicit; fleetctl should mark this repository needs_native_command.'
+            exit 1
+          fi
+          bash -lc "$command"
+
+  deterministic:
+    name: Review Stack / Deterministic security gates
+    needs: native-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run OpenGrep, Gitleaks, and Trivy
+        uses: madmoneymike5/review-stack-runtime/.github/actions/security@v1
+        with:
+          workspace: ${{ github.workspace }}
