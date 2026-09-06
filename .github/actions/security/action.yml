@@ -16,6 +16,10 @@ inputs:
     description: Optional single repository-relative glob excluded from OpenGrep.
     required: false
     default: ""
+  gitleaks-excludes:
+    description: Optional pipe-separated path regexes excluded from Gitleaks for reviewed fixture trees.
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -26,4 +30,5 @@ runs:
         REVIEW_STACK_CONTROL: ${{ inputs.control-path }}
         REVIEW_STACK_TOOLSET: ${{ inputs.toolset }}
         REVIEW_STACK_OPENGREP_EXCLUDES: ${{ inputs.opengrep-excludes }}
+        REVIEW_STACK_GITLEAKS_EXCLUDES: ${{ inputs.gitleaks-excludes }}
       run: bash "$GITHUB_ACTION_PATH/run.sh"

@@ -115,8 +115,20 @@ run_gitleaks() {
   install_gitleaks
   expect_finding Gitleaks 1 review_stack_gitleaks_canary \
     "$GITLEAKS" dir --config "$control/config/gitleaks.toml" --no-banner --exit-code 1 --report-format json --report-path /dev/stdout "$control/canaries/gitleaks"
-  local output status ignore_file=""
+  local output status ignore_file="" config_file="$control/config/gitleaks.toml" config_temp=""
   # PR gate scans current files; weekly TruffleHog owns full-history verification.
+  if [[ -n "${REVIEW_STACK_GITLEAKS_EXCLUDES:-}" ]]; then
+    config_temp=$(mktemp)
+    cat "$control/config/gitleaks.toml" >"$config_temp"
+    printf '\n[allowlist]\npaths = [' >>"$config_temp"
+    IFS='|' read -ra gitleaks_excludes <<<"$REVIEW_STACK_GITLEAKS_EXCLUDES"
+    for pattern in "${gitleaks_excludes[@]}"; do
+      [[ -n "$pattern" ]] || continue
+      printf "'''%s'''," "$pattern" >>"$config_temp"
+    done
+    printf ']\n' >>"$config_temp"
+    config_file="$config_temp"
+  fi
   local -a ignore_args=()
   if [[ -f "$scan_workspace/.gitleaksignore" ]]; then
     ignore_file=$(mktemp)
@@ -129,12 +141,13 @@ run_gitleaks() {
     done <"$scan_workspace/.gitleaksignore"
     ignore_args=(--gitleaks-ignore-path "$ignore_file")
   fi
-  local -a gitleaks_args=(detect --source "$scan_workspace" --config "$control/config/gitleaks.toml" "${ignore_args[@]}" --redact --no-banner --no-git --exit-code 1)
+  local -a gitleaks_args=(detect --source "$scan_workspace" --config "$config_file" "${ignore_args[@]}" --redact --no-banner --no-git --exit-code 1)
   set +e
   output=$("$GITLEAKS" "${gitleaks_args[@]}" 2>&1)
   status=$?
   set -e
   [[ -z "$ignore_file" ]] || rm -f "$ignore_file"
+  [[ -z "$config_temp" ]] || rm -f "$config_temp"
   printf '%s\n' "$output"
   if [[ "$status" -eq 1 ]]; then
     printf '%s\n' 'Gitleaks found a candidate; PR gate blocked.' >&2

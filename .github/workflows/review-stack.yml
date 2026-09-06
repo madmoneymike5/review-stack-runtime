@@ -17,6 +17,11 @@ on:
         required: false
         default: ""
         type: string
+      gitleaks-excludes:
+        description: Optional pipe-separated path regexes excluded from Gitleaks for reviewed fixture trees.
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -62,3 +67,4 @@ jobs:
         with:
           workspace: ${{ github.workspace }}
           opengrep-excludes: ${{ inputs.opengrep-excludes }}
+          gitleaks-excludes: ${{ inputs.gitleaks-excludes }}
