@@ -121,11 +121,10 @@ run_gitleaks() {
     config_temp=$(mktemp)
     cat "$control/config/gitleaks.toml" >"$config_temp"
     printf '\n[allowlist]\npaths = [' >>"$config_temp"
-    IFS='|' read -ra gitleaks_excludes <<<"$REVIEW_STACK_GITLEAKS_EXCLUDES"
-    for pattern in "${gitleaks_excludes[@]}"; do
+    while IFS= read -r pattern || [[ -n "$pattern" ]]; do
       [[ -n "$pattern" ]] || continue
       printf "'''%s'''," "$pattern" >>"$config_temp"
-    done
+    done <<<"$REVIEW_STACK_GITLEAKS_EXCLUDES"
     printf ']\n' >>"$config_temp"
     config_file="$config_temp"
   fi

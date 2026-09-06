@@ -18,7 +18,7 @@ on:
         default: ""
         type: string
       gitleaks-excludes:
-        description: Optional pipe-separated path regexes excluded from Gitleaks for reviewed fixture trees.
+        description: Optional newline-separated path regexes excluded from Gitleaks for reviewed fixture trees.
         required: false
         default: ""
         type: string
