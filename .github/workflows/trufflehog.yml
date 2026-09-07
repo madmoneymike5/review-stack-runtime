@@ -2,12 +2,6 @@ name: TruffleHog deep scan
 
 on:
   workflow_call:
-    inputs:
-      central-ref:
-        description: Central repository ref; v1 for enrolled repos, main for self-test.
-        required: false
-        default: v1
-        type: string
 
 permissions:
   contents: read
@@ -24,7 +18,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Run TruffleHog
-        uses: madmoneymike5/review-stack-runtime/.github/actions/security@v1
+        uses: madmoneymike5/review-stack-runtime/.github/actions/security@0b9419175666dfa755ea471563b24036acc66360
         with:
           workspace: ${{ github.workspace }}
           toolset: trufflehog

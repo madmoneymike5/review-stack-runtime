@@ -7,11 +7,6 @@ on:
         description: Explicit native type/lint/test/build command for this repository.
         required: true
         type: string
-      central-ref:
-        description: Central repository ref; v1 for enrolled repos, main for self-test.
-        required: false
-        default: v1
-        type: string
       opengrep-excludes:
         description: Optional single repository-relative glob excluded from OpenGrep.
         required: false
@@ -62,8 +57,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Run OpenGrep, Gitleaks, and Trivy
-        # pi-lens-ignore: github-actions-mutable-action-tag
-        uses: madmoneymike5/review-stack-runtime/.github/actions/security@v1
+        uses: madmoneymike5/review-stack-runtime/.github/actions/security@0b9419175666dfa755ea471563b24036acc66360
         with:
           workspace: ${{ github.workspace }}
           opengrep-excludes: ${{ inputs.opengrep-excludes }}
