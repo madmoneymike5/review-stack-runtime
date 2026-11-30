@@ -139,7 +139,9 @@ run_trufflehog() {
   local report status
   report=$(mktemp)
   set +e
-  "$TRUFFLEHOG" git "file://$scan_workspace" --results=verified --fail --json >"$report" 2>/dev/null
+  # Scan the complete checked-out history without sending candidate secrets to live verifiers.
+  # Keep both unverified and inconclusive results so disabling verification does not hide findings.
+  "$TRUFFLEHOG" git "file://$scan_workspace" --no-verification --results=unverified,unknown --fail --json >"$report" 2>/dev/null
   status=$?
   set -e
   python3 - "$report" <<'PY'
